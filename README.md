@@ -6,7 +6,7 @@ Educational 8bit CPU, aiming to be verified via an emulator and realized on PCB 
 > The project is still under development!
 
 - **Current Version**: v0.2
-- **Architecture Draft**: `docs/v0.2-draft.pdf`
+- **Architecture Draft**: `docs/v0.2.pdf`
 
 ## Architectural Highlights
 - **Instruction Format**: variable-width encoding; 30-instruction ISA (including `nop`).
