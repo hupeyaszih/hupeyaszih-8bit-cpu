@@ -27,5 +27,4 @@ void emulator_init(struct emulator *const emulator) {
 
 void emulator_next_step(struct emulator *const emulator) {
     cpu_next_step(emulator->cpu);
-    printf("next step is executed\n");
 }
