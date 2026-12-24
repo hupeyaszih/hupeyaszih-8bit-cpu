@@ -8,6 +8,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_executable(emulator
     src/main.c
+    src/emulator.c
+    src/cpu.c
+    src/memory.c
 )
 
 target_include_directories(emulator
