@@ -9,5 +9,6 @@ int main() {
     }
 
     emulator_delete(emulator);
+
     return 0;
 }
