@@ -10,7 +10,7 @@ struct emulator {
     bool is_stopped;
 };
 
-struct emulator *emulator_new();
+struct emulator *emulator_new(void);
 void emulator_delete(struct emulator *emulator);
 
 void emulator_init(struct emulator *const emulator);

@@ -13,7 +13,7 @@
 #include <stdint.h>
 struct cpu {
     const char *name;
-    uint8_t r[8]; // GPRs
+    uint8_t r[CPU_GPR_COUNT]; // GPRs
     uint8_t S;
     uint16_t rs, pc;
 
