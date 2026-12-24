@@ -29,7 +29,8 @@ void cpu_print_info(const struct cpu *const cpu) {
 
 void cpu_next_step(struct cpu *const cpu) {
     // fetch
-    
+
+
     
     //decode
     
