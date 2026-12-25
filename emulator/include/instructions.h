@@ -39,4 +39,13 @@ uint8_t instructions_get_encoding_type(enum instructions instr);
 uint8_t instructions_get_size_of_encoding_type(uint8_t encoding_type);
 
 const char *instructions_get_instruction_name(enum instructions instr);
+
+void instructions_exec(struct cpu *const cpu, enum instructions instr);
+
+typedef void (*instr_exec)(struct cpu *const cpu);
+
+void instructions_mov_exec(struct cpu *const cpu);
+void instructions_add_exec(struct cpu *const cpu);
+void instructions_sub_exec(struct cpu *const cpu);
+void instructions_ldi_exec(struct cpu *const cpu);
 #endif

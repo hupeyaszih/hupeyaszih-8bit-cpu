@@ -1,6 +1,7 @@
 #ifndef EMULATOR_CPU_H
 #define EMULATOR_CPU_H
 
+#include <stdbool.h>
 #define CPU_MEM_SIZE 65536
 
 #define CPU_DEFAULT_S_REG 0b00000000
@@ -19,6 +20,7 @@ struct cpu {
 
     uint8_t mem[CPU_MEM_SIZE];
 };
+
 
 struct cpu *cpu_new(void);
 void cpu_delete(struct cpu *cpu);

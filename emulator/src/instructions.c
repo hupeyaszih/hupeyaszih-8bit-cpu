@@ -1,5 +1,8 @@
 #include "instructions.h"
+#include "cpu.h"
+#include "memory.h"
 #include <stdint.h>
+#include <stdio.h>
 
 // in bytes
 uint8_t instructions_get_size_of_encoding_type(uint8_t encoding_type) {
@@ -105,4 +108,64 @@ const char *instructions_get_instruction_name(enum instructions instr) {
         case INSTRUCTIONS_POP: return "POP";
     }
     return "UNDEFINED";
+}
+
+
+void instructions_exec(struct cpu *const cpu, enum instructions instr) {
+    switch (instr) {
+        case INSTRUCTIONS_MOV: instructions_mov_exec(cpu); break;
+        case INSTRUCTIONS_ADD: instructions_add_exec(cpu); break;
+        case INSTRUCTIONS_SUB: instructions_sub_exec(cpu); break;
+        case INSTRUCTIONS_LDI: instructions_ldi_exec(cpu); break;
+    }
+}
+
+void instructions_mov_exec(struct cpu *const cpu) {
+    uint8_t first_byte  = mem_read(cpu, cpu->pc);
+    uint8_t second_byte = mem_read(cpu, cpu->pc+1);
+
+    uint8_t dest_reg = first_byte & 0b00000111;
+    uint8_t src_reg = second_byte >> 5;
+
+    cpu->r[dest_reg] = cpu->r[src_reg];
+}
+
+void instructions_ldi_exec(struct cpu *const cpu) {
+    uint8_t first_byte  = mem_read(cpu, cpu->pc);
+    uint8_t second_byte = mem_read(cpu, cpu->pc+1);
+
+    uint8_t dest_reg = first_byte & 0b00000111;
+    uint8_t src_imm  = second_byte;
+
+    cpu->r[dest_reg] = src_imm;
+}
+
+void instructions_add_exec(struct cpu *const cpu) {
+    uint8_t first_byte  = mem_read(cpu, cpu->pc);
+    uint8_t second_byte = mem_read(cpu, cpu->pc+1);
+
+    uint8_t dest_reg = first_byte  & 0b00000111;
+    uint8_t src_reg  = second_byte >> 5;
+
+    uint8_t dest_val = cpu->r[dest_reg];
+    uint8_t src_val  = cpu->r[src_reg];
+
+    uint8_t res = dest_val + src_val;
+
+    cpu->r[dest_reg] = res;
+}
+
+void instructions_sub_exec(struct cpu *const cpu) {
+    uint8_t first_byte  = mem_read(cpu, cpu->pc);
+    uint8_t second_byte = mem_read(cpu, cpu->pc+1);
+
+    uint8_t dest_reg = first_byte  & 0b00000111;
+    uint8_t src_reg  = second_byte >> 5;
+
+    uint8_t dest_val = cpu->r[dest_reg];
+    uint8_t src_val  = cpu->r[src_reg];
+
+    uint8_t res = dest_val - src_val;
+
+    cpu->r[dest_reg] = res;
 }
