@@ -22,6 +22,6 @@ uint16_t u16_from_hi_lo(uint8_t hi, uint8_t lo) {
 
 void mem_inject(struct cpu *const cpu, uint16_t addr, const uint8_t *const bytes, uint16_t len) {
     for(uint16_t i = 0;i < len; ++i) {
-        mem_write(cpu, addr, bytes[i]);
+        mem_write(cpu, addr+i, bytes[i]);
     }
 }

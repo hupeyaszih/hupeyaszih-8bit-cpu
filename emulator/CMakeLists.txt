@@ -11,6 +11,7 @@ add_executable(emulator
     src/emulator.c
     src/cpu.c
     src/memory.c
+    src/instructions.c
 )
 
 target_include_directories(emulator

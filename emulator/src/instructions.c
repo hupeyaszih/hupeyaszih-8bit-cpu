@@ -23,50 +23,86 @@ uint8_t instructions_get_size_of_encoding_type(uint8_t encoding_type) {
 
 uint8_t instructions_get_encoding_type(enum instructions instr) {
     switch (instr) {
-        case MOV:
-        case ADD:
-        case SUB:
-        case DIVS:
-        case DIVU:
-        case MULS:
-        case MULU:
-        case SHL:
-        case SHRS:
-        case SHRU:
-        case AND:
-        case OR:
-        case XOR:
-        case SLTU:
-        case SLTS:
+        case INSTRUCTIONS_MOV:
+        case INSTRUCTIONS_ADD:
+        case INSTRUCTIONS_SUB:
+        case INSTRUCTIONS_DIVS:
+        case INSTRUCTIONS_DIVU:
+        case INSTRUCTIONS_MULS:
+        case INSTRUCTIONS_MULU:
+        case INSTRUCTIONS_SHL:
+        case INSTRUCTIONS_SHRS:
+        case INSTRUCTIONS_SHRU:
+        case INSTRUCTIONS_AND:
+        case INSTRUCTIONS_OR:
+        case INSTRUCTIONS_XOR:
+        case INSTRUCTIONS_SLTU:
+        case INSTRUCTIONS_SLTS:
             return 6;
 
-        case NOT:
-        case NEG:
-        case PUSH:
-        case POP:
+        case INSTRUCTIONS_NOT:
+        case INSTRUCTIONS_NEG:
+        case INSTRUCTIONS_PUSH:
+        case INSTRUCTIONS_POP:
             return 5;
 
-        case LDM:
-        case STM:
+        case INSTRUCTIONS_LDM:
+        case INSTRUCTIONS_STM:
             return 1;
 
-        case LDI:
+        case INSTRUCTIONS_LDI:
             return 2;
 
-        case LDX:
-        case STX:
+        case INSTRUCTIONS_LDX:
+        case INSTRUCTIONS_STX:
             return 3;
 
-        case BRZ:
-        case BRNZ:
+        case INSTRUCTIONS_BRZ:
+        case INSTRUCTIONS_BRNZ:
             return 0;
 
-        case JUMP:
-        case CALL:
+        case INSTRUCTIONS_JUMP:
+        case INSTRUCTIONS_CALL:
             return 7;
 
-        case RET:
+        case INSTRUCTIONS_RET:
             return 4;
     }
     return 0;
+}
+
+
+const char *instructions_get_instruction_name(enum instructions instr) {
+    switch (instr) {
+        case INSTRUCTIONS_MOV: return "MOV";
+        case INSTRUCTIONS_ADD: return "ADD";
+        case INSTRUCTIONS_SUB: return "SUB";
+        case INSTRUCTIONS_DIVS: return "DIVS";
+        case INSTRUCTIONS_DIVU: return "DIVU";
+        case INSTRUCTIONS_MULS: return "MULS";
+        case INSTRUCTIONS_MULU: return "MULU";
+        case INSTRUCTIONS_SHL: return "SHL";
+        case INSTRUCTIONS_SHRS: return "SHRS";
+        case INSTRUCTIONS_SHRU: return "SHRU";
+        case INSTRUCTIONS_AND: return "AND";
+        case INSTRUCTIONS_OR: return "OR";
+        case INSTRUCTIONS_XOR: return "XOR";
+        case INSTRUCTIONS_NOT: return "NOT";
+        case INSTRUCTIONS_NEG: return "NEG";
+        case INSTRUCTIONS_LDM: return "LDM";
+        case INSTRUCTIONS_STM: return "STM";
+        case INSTRUCTIONS_LDI: return "LDI";
+        case INSTRUCTIONS_LDX: return "LDX";
+        case INSTRUCTIONS_STX: return "STX";
+        case INSTRUCTIONS_SLTS: return "SLTS";
+        case INSTRUCTIONS_SLTU: return "SLTU";
+        case INSTRUCTIONS_BRZ: return "BRZ";
+        case INSTRUCTIONS_BRNZ: return "BRNZ";
+        case INSTRUCTIONS_JUMP: return "JUMP";
+        case INSTRUCTIONS_CALL: return "CALL";
+        case INSTRUCTIONS_RET: return "RET";
+        case INSTRUCTIONS_PUSH: return "PUSH";
+        case INSTRUCTIONS_POP: return "POP";
+    }
+    return "UNDEFINED";
 }
