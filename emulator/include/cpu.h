@@ -4,7 +4,6 @@
 #include <stdbool.h>
 #define CPU_MEM_SIZE 65536
 
-#define CPU_DEFAULT_S_REG 0b00000000
 #define CPU_BOOT_ADDR  0x0000
 #define CPU_STACK_ADDR 0xDBFF
 
@@ -15,7 +14,6 @@
 struct cpu {
     const char *name;
     uint8_t r[CPU_GPR_COUNT]; // GPRs
-    uint8_t S;
     uint16_t rs, pc;
 
     uint8_t mem[CPU_MEM_SIZE];

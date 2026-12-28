@@ -26,5 +26,9 @@ void emulator_init(struct emulator *const emulator) {
 
 
 void emulator_next_step(struct emulator *const emulator) {
+    uint16_t prev_PC = emulator->cpu->pc;
     cpu_next_step(emulator->cpu);
+    uint16_t new_PC  = emulator->cpu->pc;
+
+    if(prev_PC == new_PC) emulator->is_stopped = true;
 }
