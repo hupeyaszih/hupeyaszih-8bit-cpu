@@ -9,17 +9,18 @@
 int main(int argc, char *argv[]) {
     uint8_t exit_code = 0;
 
-    if(argc != 2) {
-        printf("[ERR] Arguments must contain a file path\n");
+    if(argc != 3) {
+        printf("[ERR] Arguments must contain an input file path and an output file path\n");
         exit_code = 1;
         goto exit_0;
     }
-    char *file_path = argv[1];
-    printf("[INFO] Given file path: %s\n", file_path);
+    char *input_file_path = argv[1];
+    char *output_file_path = argv[2];
+    printf("[INFO] Given input file path: %s\n", input_file_path);
 
-    FILE *file = fopen(file_path, "r");
+    FILE *file = fopen(input_file_path, "r");
     if(!file) {
-        printf("[ERR] failed to open file: %s\n", file_path);
+        printf("[ERR] failed to open file: %s\n", input_file_path);
         exit_code = 1;
         goto exit_0;
     }
@@ -48,7 +49,7 @@ int main(int argc, char *argv[]) {
 
     lexer_tokenize(&lexer_context);
 
-    lexer_print_tokens(lexer_context.tokens);
+    // lexer_print_tokens(lexer_context.tokens);
 
     struct parser_context parser_context = parser_create_context();
     parser_create_ast(&parser_context, lexer_context.tokens);
@@ -58,11 +59,25 @@ int main(int argc, char *argv[]) {
     lexer_context_deinit(&lexer_context);
     parser_delete_ast(parser_context.main_node);
 
+    FILE *out_file = fopen(output_file_path, "w");
+    if(!out_file) {
+        printf("[ERR] failed to create file: %s\n", output_file_path);
+        exit_code = 1;
+        goto exit_3;
+    }
     for(uint32_t i = 0;i < bin_bytes->count; ++i) {
         uint8_t byte = *(uint8_t *)vector_get(bin_bytes, i);
 
-        printf("%#010b,\n", byte);
+        fwrite(&byte, 1, 1, out_file);
     }
+
+    if(exit_code == 0) {
+        printf("[INFO] finished successfully\n");
+    }else {
+        printf("[INFO] finished with the exit code: %d\n", exit_code);
+    }
+exit_3:
+    fclose(out_file);
 
     vector_free(&bin_bytes);
 exit_2:

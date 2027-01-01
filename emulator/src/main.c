@@ -1,79 +1,44 @@
 #include "emulator.h"
 #include "memory.h"
 #include <stdio.h>
+#include <stdlib.h>
 
-int main() {
-    // const uint8_t test_program[] = {
-    //     0b10001010, 0b00010001, // ldi r2, 17
-    //     0b10001001, 0b00100000, // ldi r1, 32
-    //     0b00001001, 0b01000000, // add r1, r2
-    //     0b10001011, 0b00010100, // ldi r3, 20
-    //     0b00010001, 0b01100000, // sub r1, r3
-    //     0b10001010, 0b00000001, // ldi r2, 1
-    //     0b00001001, 0b01000000, // add r1, r2
-    //     0b10001010, 0b00001010, // ldi r2, 10
-    //     0b00100001, 0b01000000, // divu r1, r2
-    //     0b10001010, 0b00000100, // ldi r2, 4
-    //     0b00110001, 0b01000000, // mulu r1, r2
-    //     0b00000000, 0b00100000, // mov r0, r1
-    //     0b10001101, 0b00100000, // ldi r5, 32
-    //     0b10000101, 0xDD, 0xFF, // stm r5, 0xDDFF
-    //     0b01111110, 0xDD, 0xFF, // ldm r6, 0xDDFF
-    //     0b10010100, 0b10111011, 0b10111111, 0b11100000, // ldii r4, r5, 0xDDFF
-    //     0b10011001, 0b10010100, // ldx r1, r4, r5
-    //     0b10110111, 0b10000000, // sltu r7, r4
-    //     0b10010010, 0b01100000, 0b00000101, 0b10000000, // ldii r2, r3, 0x2C
-    //     0b11001010, 0b01100000, // jump r2, r3
-    // };
+int main(int argc, char *argv[]) {
+    if(argc != 2) {
+        printf("[ERR] Arguments must contain an input binary file path\n");
+        return 1;
+    }
+    char *file_path = argv[1];
+    FILE *file = fopen(file_path, "rb");
+    if(!file) {
+        printf("[ERR] failed to open file: %s\n", file_path);
+        return 1;
+    }
 
-    // 20 = 0x14
-    const uint8_t test_program[] = {
-0b10001001,
-0000000000,
-0b10001011,
-0b00000001,
-0b10010110,
-0b11100000,
-0b00000011,
-0b01000000,
-0b11000110,
-0b11100100,
-0b10001011,
-0b00000010,
-0b10010110,
-0b11100000,
-0b00000010,
-0b01000000,
-0b11001110,
-0b11100000,
-0b10001011,
-0b00100000,
-0b10010110,
-0b11100000,
-0b00000100,
-0b01000000,
-0b11001110,
-0b11100000,
-0b10001011,
-0b01000000,
-0b10010110,
-0b11100000,
-0b00000100,
-0b01000000,
-0b11001110,
-0b11100000,
-0b10010110,
-0b11100000,
-0b00000100,
-0b11000000,
-0b11001110,
-0b11100000,
-    };
+    if(fseek(file, 0, SEEK_END) != 0) {
+        printf("[ERR] (fseek err)\n");
+        fclose(file);
+        return 1;
+    }
+
+    long raw_file_size = ftell(file);
+    if(-1 == raw_file_size) {
+        printf("[ERR] (ftell err)\n");
+        fclose(file);
+        return 1;
+    }
+    uint32_t file_size = (uint32_t) raw_file_size;
+    rewind(file);
+
+    uint8_t *program = calloc(file_size, sizeof(uint8_t));
+    fread(program, sizeof(program[0]), file_size, file);
+
+    printf("[INFO] program size (in bytes): %d\n", file_size);
 
     struct emulator *emulator = emulator_new();
     emulator_init(emulator);
 
-    mem_inject(emulator->cpu, CPU_BOOT_ADDR, test_program, sizeof(test_program));
+    mem_inject(emulator->cpu, CPU_BOOT_ADDR, program, file_size);
 
     while(!emulator->is_stopped) {
         emulator_next_step(emulator);
@@ -84,5 +49,6 @@ int main() {
 
     emulator_delete(emulator);
 
+    free(program);
     return 0;
 }
