@@ -57,7 +57,7 @@ int main(int argc, char *argv[]) {
     struct vector *bin_bytes = bin_writer_ast_to_bin(parser_context.main_node);
 
     lexer_context_deinit(&lexer_context);
-    parser_delete_ast(parser_context.main_node);
+    parser_delete_context(&parser_context);
 
     FILE *out_file = fopen(output_file_path, "w");
     if(!out_file) {

@@ -38,6 +38,7 @@ struct parser_context {
     struct node *main_node;
     struct node *last_node;
     struct vector *labels; // element type: struct parser_label
+    struct vector *created_strs; // element type: char *
 };
 
 struct parser_context parser_create_context();
@@ -50,6 +51,7 @@ void parser_add_node_to_ast(struct parser_context *context, struct node *node);
 
 void parser_delete_ast(struct node *main_node);
 void parser_delete_node(struct node *node);
+void parser_delete_context(struct parser_context *context);
 
 
 struct vector *bin_writer_ast_to_bin(struct node *main_node);

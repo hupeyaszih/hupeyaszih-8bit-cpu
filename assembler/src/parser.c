@@ -12,6 +12,7 @@ struct parser_context parser_create_context() {
     context.last_node = NULL;
 
     context.labels = vector_create(64, sizeof(struct parser_label));
+    context.created_strs = vector_create(64, sizeof(char *));
     return context;
 }
 struct node *parser_create_node(enum instructions instruction_type, struct operand op0, struct operand op1) {
@@ -213,8 +214,10 @@ void parser_create_ast(struct parser_context *context, struct vector *tokens) {
                             int written = snprintf(str, max_size, "%d", label->pc);
                             if(written < 0 || (size_t) written >= max_size) {
                                 printf("[ERR(PARSER-LDII-label)]");
+                                free(str);
                                 continue;
                             }
+                            vector_push(context->created_strs, &str);
 
                             op1_tok_1->view = strview_create(str, 0, written);
                         }
@@ -327,3 +330,14 @@ void parser_delete_node(struct node *node) {
     free(node);
 }
 
+void parser_delete_context(struct parser_context *context) {
+    if(!context) return;
+
+    parser_delete_ast(context->main_node);
+    for(size_t i = 0;i < context->created_strs->count; ++i) {
+        char *str = *(char **) vector_get(context->created_strs, i);
+        free(str);
+    }
+    vector_free(&context->created_strs);
+    vector_free(&context->labels);
+}
