@@ -50,5 +50,6 @@ int main(int argc, char *argv[]) {
     emulator_delete(emulator);
 
     free(program);
+    fclose(file);
     return 0;
 }
