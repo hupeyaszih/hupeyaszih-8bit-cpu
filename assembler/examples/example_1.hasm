@@ -1,0 +1,29 @@
+.main:
+    ldi r1, 0
+
+    ldi r3, 1
+
+    ldii r6, r7, zero
+    brnz r6, r7, r1
+
+    ldi r3, 2
+
+    ldii r6, r7, nonzero
+    jump r6, r7
+
+.nonzero:
+    ldi r3, 32
+
+    ldii r6, r7, halt
+    jump r6, r7
+
+.zero:
+    ldi r3, 64
+
+    ldii r6, r7, halt
+    jump r6, r7
+
+.halt:
+    ldii r6, r7, hlt_loop
+    .hlt_loop:
+        jump r6, r7

@@ -1,6 +1,7 @@
 #ifndef INSTRUCTIONS_H
 #define INSTRUCTIONS_H
 
+#include "hstrview.h"
 #include <stdint.h>
 
 enum instructions {
@@ -33,12 +34,16 @@ enum instructions {
     INSTRUCTIONS_CALL,
     INSTRUCTIONS_RET,
     INSTRUCTIONS_PUSH,
-    INSTRUCTIONS_POP
+    INSTRUCTIONS_POP,
+    INSTRUCTION_COUNT
 };
 
 uint8_t instructions_get_encoding_type(enum instructions instr);
 uint8_t instructions_get_size_of_encoding_type(uint8_t encoding_type);
 
 const char *instructions_get_instruction_name(enum instructions instr);
+
+enum instructions instructions_get_instruction_type_by_strview(const struct strview *const view);
+uint8_t instructions_get_gpr_id_by_strview(const struct strview *const view);
 
 #endif

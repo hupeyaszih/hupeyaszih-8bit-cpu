@@ -12,6 +12,8 @@ add_executable(assembler
     src/hstrview.c
     src/lexer.c
     src/hvector.c
+    src/parser.c
+    src/bin_writer.c
 )
 
 target_include_directories(assembler

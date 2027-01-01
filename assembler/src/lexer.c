@@ -2,8 +2,8 @@
 #include "hstrview.h"
 #include "hvector.h"
 #include <ctype.h>
+#include <stdbool.h>
 #include <stdio.h>
-#include <stdlib.h>
 
 struct lexer_context lexer_context_init(const char *const file, uint32_t file_len) {
     struct lexer_context context;
@@ -27,6 +27,16 @@ static bool is_comment_slash(const char *ch) {
     return false;
 }
 
+bool isidentifier(char ch) {
+    if(isalnum(ch)) return true;
+
+    switch (ch) {
+        case '_': return true;
+        default: return false;
+    }
+    return false;
+}
+
 void lexer_tokenize(struct lexer_context *const context) {
     if(!context) return;
 
@@ -44,7 +54,7 @@ void lexer_tokenize(struct lexer_context *const context) {
 
         if(isalpha(*ch)) {
             uint32_t start = i;
-            while (isalnum(*ch)) {
+            while (isidentifier(*ch)) {
                 ++ch;
                 ++i;
             }
@@ -57,15 +67,34 @@ void lexer_tokenize(struct lexer_context *const context) {
 
         if(isdigit(*ch)) {
             uint32_t start = i;
-            while (isdigit(*ch)) {
-                ++ch;
-                ++i;
+            uint8_t num_type = 0; // 0->decimal, 1->bin, 2->hex
+            if(i + 1 < file.len) {
+                char h = *(ch + 1);
+                if('b' == h) {
+                    num_type = 1;
+                    i += 2;
+                }else if('x' == h) {
+                    num_type = 2;
+                    i += 2;
+                }
+            }
+            if(num_type != 2) {
+                while (isdigit(*ch)) {
+                    ++ch;
+                    ++i;
+                }
+            } else {
+                while (isxdigit(*ch)) {
+                    ++ch;
+                    ++i;
+                }
             }
             uint32_t len = i - start;
             struct strview digit_view = strview_create(file.str, start, len);
 
             struct token token = token_init(digit_view, TOKEN_NUMBER);
             vector_push(tokens, &token);
+            --i;
         }
 
 
@@ -79,6 +108,10 @@ void lexer_tokenize(struct lexer_context *const context) {
         }else if(*ch == ':') {
             struct strview colon_view = strview_create(file.str, i, 1);
             struct token token = token_init(colon_view, TOKEN_COLON);
+            vector_push(tokens, &token);
+        }else if(*ch == '.') {
+            struct strview dot_view = strview_create(file.str, i, 1);
+            struct token token = token_init(dot_view, TOKEN_DOT);
             vector_push(tokens, &token);
         }
     }
@@ -98,7 +131,7 @@ struct token token_init(struct strview view, enum tokens token_type) {
 
 void lexer_print_tokens(const struct vector *const tokens) {
     for(uint32_t i = 0;i < tokens->count; ++i) {
-        struct token token = ((struct token *)tokens->data)[i];
+        struct token token = *(struct token *)vector_get(tokens, i);
 
         printf("token type: %d, token: ", token.token_type);
         strview_print(&token.view);

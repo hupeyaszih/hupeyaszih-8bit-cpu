@@ -2,6 +2,7 @@
 #include "cpu.h"
 #include "memory.h"
 #include <stdint.h>
+#include <stdio.h>
 
 // in bytes
 uint8_t instructions_get_size_of_encoding_type(uint8_t encoding_type) {
@@ -137,13 +138,16 @@ void instructions_exec(struct cpu *const cpu, enum instructions instr) {
 
         case INSTRUCTIONS_LDM:  instructions_ldm_exec(cpu);  break;
         case INSTRUCTIONS_STM:  instructions_stm_exec(cpu);  break;
-        case INSTRUCTIONS_LDI:   instructions_ldi_exec(cpu);  break;
-        case INSTRUCTIONS_LDII:  instructions_ldii_exec(cpu);  break;
+        case INSTRUCTIONS_LDI:  instructions_ldi_exec(cpu);  break;
+        case INSTRUCTIONS_LDII: instructions_ldii_exec(cpu); break;
         case INSTRUCTIONS_LDX:  instructions_ldx_exec(cpu);  break;
         case INSTRUCTIONS_STX:  instructions_stx_exec(cpu);  break;
 
-        case INSTRUCTIONS_SLTU:  instructions_sltu_exec(cpu);  break;
-        case INSTRUCTIONS_SLTS:  instructions_slts_exec(cpu);  break;
+        case INSTRUCTIONS_SLTU: instructions_sltu_exec(cpu); break;
+        case INSTRUCTIONS_SLTS: instructions_slts_exec(cpu); break;
+
+        case INSTRUCTIONS_BRZ:  instructions_brz_exec(cpu);  break;
+        case INSTRUCTIONS_BRNZ: instructions_brnz_exec(cpu); break;
 
         case INSTRUCTIONS_JUMP: instructions_jump_exec(cpu); break;
     }
@@ -494,6 +498,49 @@ void instructions_sltu_exec(struct cpu *const cpu) {
     cpu->r[dest_reg] = res;
 
     instructions_increase_pc(cpu, INSTRUCTIONS_SLTU);
+}
+
+void instructions_brz_exec(struct cpu *const cpu) {
+    uint8_t first_byte  = mem_read(cpu, cpu->pc);
+    uint8_t second_byte = mem_read(cpu, cpu->pc+1);
+
+    uint8_t reg_hi = first_byte  & 0b00000111;
+    uint8_t reg_lo = second_byte >> 5;
+
+    uint8_t hi = cpu->r[reg_hi];
+    uint8_t lo = cpu->r[reg_lo];
+
+    uint16_t addr = ((uint16_t)hi << 8) | (uint16_t)lo;
+
+    uint8_t cond_reg = (second_byte & 0b00011100) >> 2;
+    uint8_t cond     = cpu->r[cond_reg];
+
+    if(0 == cond) {
+        cpu->pc = addr;
+    }else {
+        instructions_increase_pc(cpu, INSTRUCTIONS_BRZ);
+    }
+}
+void instructions_brnz_exec(struct cpu *const cpu) {
+    uint8_t first_byte  = mem_read(cpu, cpu->pc);
+    uint8_t second_byte = mem_read(cpu, cpu->pc+1);
+
+    uint8_t reg_hi = first_byte  & 0b00000111;
+    uint8_t reg_lo = second_byte >> 5;
+
+    uint8_t hi = cpu->r[reg_hi];
+    uint8_t lo = cpu->r[reg_lo];
+
+    uint16_t addr = ((uint16_t)hi << 8) | (uint16_t)lo;
+
+    uint8_t cond_reg = (second_byte & 0b00011100) >> 2;
+    uint8_t cond     = cpu->r[cond_reg];
+
+    if(0 != cond) {
+        cpu->pc = addr;
+    } else {
+        instructions_increase_pc(cpu, INSTRUCTIONS_BRNZ);
+    }
 }
 
 void instructions_jump_exec(struct cpu *const cpu) {

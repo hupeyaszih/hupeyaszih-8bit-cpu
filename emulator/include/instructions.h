@@ -72,5 +72,8 @@ void instructions_stx_exec(struct cpu *const cpu);
 void instructions_slts_exec(struct cpu *const cpu);
 void instructions_sltu_exec(struct cpu *const cpu);
 
+void instructions_brz_exec(struct cpu *const cpu);
+void instructions_brnz_exec(struct cpu *const cpu);
+
 void instructions_jump_exec(struct cpu *const cpu);
 #endif

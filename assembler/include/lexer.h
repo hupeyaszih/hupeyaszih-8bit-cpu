@@ -9,6 +9,7 @@ enum tokens {
     TOKEN_COMMA,      // ,
     TOKEN_NUMBER,     // immediate number
     TOKEN_COLON,      // :
+    TOKEN_DOT,        // .
 };
 
 struct token {

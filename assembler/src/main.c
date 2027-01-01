@@ -1,6 +1,6 @@
-
-#include "hstrview.h"
+#include "hvector.h"
 #include "lexer.h"
+#include "parser.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <inttypes.h>
@@ -44,13 +44,27 @@ int main(int argc, char *argv[]) {
     char *content = calloc(file_size, sizeof(char));
     fread(content, sizeof(*content), file_size, file);
 
-    struct lexer_context context = lexer_context_init(content, file_size);
+    struct lexer_context lexer_context = lexer_context_init(content, file_size);
 
-    lexer_tokenize(&context);
+    lexer_tokenize(&lexer_context);
 
-    lexer_print_tokens(context.tokens);
+    lexer_print_tokens(lexer_context.tokens);
 
-    lexer_context_deinit(&context);
+    struct parser_context parser_context = parser_create_context();
+    parser_create_ast(&parser_context, lexer_context.tokens);
+
+    struct vector *bin_bytes = bin_writer_ast_to_bin(parser_context.main_node);
+
+    lexer_context_deinit(&lexer_context);
+    parser_delete_ast(parser_context.main_node);
+
+    for(uint32_t i = 0;i < bin_bytes->count; ++i) {
+        uint8_t byte = *(uint8_t *)vector_get(bin_bytes, i);
+
+        printf("%#010b,\n", byte);
+    }
+
+    vector_free(&bin_bytes);
 exit_2:
     free(content);
 exit_1:

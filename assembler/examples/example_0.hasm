@@ -1,0 +1,15 @@
+ldii r0, r1, 0xDDFF
+
+ldi r2, 10
+ldi r3, 10
+mulu r2, r3
+stx r0, r1, r2
+
+stm 0xFFFF, r2
+
+ldx r7, r0, r1
+ldm r6, 0xFFFF
+
+ldii r4, r5, loop
+.loop:
+jump r4, r5
